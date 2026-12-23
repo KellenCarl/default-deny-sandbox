@@ -1,0 +1,26 @@
+# Leftovers if a probe run is killed before cleanup
+.probe-lab.*/
+
+# Saved output and logs can contain local paths
+*.log
+results/
+
+# Secrets and local settings
+.env
+.env.*
+*.pem
+*.key
+.claude/
+CLAUDE.local.md
+
+# Editor, OS and Python files
+.DS_Store
+.idea/
+.vscode/
+__pycache__/
+venv/
+.venv/
+.Rhistory
+
+# Temporary notes between sessions
+handoff.md

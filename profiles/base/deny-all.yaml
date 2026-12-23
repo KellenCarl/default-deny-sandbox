@@ -1,0 +1,81 @@
+# Default-deny base profile. Every sandbox profile extends this one.
+#
+# STATUS: design draft. sandbox.py turns this into Docker flags and checks. It
+# requires these exact capabilities, invariants and rules, so editing one makes
+# every profile fail. You can change the limits and max_grant_days, and add
+# forbidden mounts.
+#
+# This lists capabilities, not commands. "Block curl" fails because Python can
+# open a socket; "no network route" holds whatever program is used.
+
+schema: 1
+kind: base
+name: deny-all
+version: "1.0"
+
+# Every known capability, all off. A capability missing from this list is an
+# error, not a default: the compiler must reject names it does not recognise.
+capabilities:
+  files.read: []        # Host paths mounted read-only.
+  files.write: []       # Host paths mounted read-write (implies read).
+  process.exec: false   # Run arbitrary programs inside the sandbox.
+  network.egress: []    # Destinations reachable through the proxy.
+  secrets.use: []       # Broker-held credentials. Not supported in v1.
+  tools.allow: []       # Harness/MCP tools. Not supported in v1.
+
+# Always applied. Child profiles cannot change these.
+invariants:
+  run_as_root: false
+  root_filesystem: read-only
+  linux_capabilities: []
+  no_new_privileges: true
+  privileged: false
+  seccomp: docker-default        # Never "unconfined".
+  host_namespaces: false         # No host network, PID, IPC.
+  container_runtime_socket: false
+  inherit_host_environment: false
+  direct_network_route: false    # All egress goes through the proxy.
+  external_dns: false            # The proxy resolves names, not the sandbox.
+
+# Ceilings. Child profiles may lower these but not raise them.
+limits:
+  memory_mb: 2048
+  cpus: 2
+  processes: 256
+  tmp_mb: 256                    # In-memory /tmp, discarded on exit.
+  runtime_minutes: 60
+
+# Rules the compiler applies to every child profile.
+validation:
+  unknown_key: error
+  unsupported_grant: error       # Never silently ignore a grant or a limit.
+  expired_grant: error           # Also checked at launch, not only at compile.
+  require_reason_and_expiry:
+    - process.exec
+    - network.egress
+    - secrets.use
+    - tools.allow
+  max_grant_days: 90
+
+  # Host paths that can never be mounted, directly, via a parent directory,
+  # or via a symlink. Paths are resolved before this check. Everything inside
+  # them is forbidden too, except for / and ~, where projects normally live.
+  forbidden_mounts:
+    - /
+    - "~"
+    - ~/.ssh
+    - ~/.aws
+    - ~/.config
+    - ~/.docker
+    - ~/Library
+    - /var/run/docker.sock
+
+  # Each risk is acceptable alone; together they allow data theft through
+  # prompt injection. The profile must declare its data and accept the risk.
+  risky_combinations:
+    - id: exfiltration-path
+      when_all:
+        - data.private
+        - data.untrusted_input
+        - network.egress
+      action: require_acceptance

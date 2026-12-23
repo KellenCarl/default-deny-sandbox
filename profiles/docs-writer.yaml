@@ -1,0 +1,50 @@
+# Example: an agent that reads public GitHub issues and drafts documentation.
+#
+# STATUS: sandbox.py rejects this profile on purpose. It needs network.egress,
+# and there is no proxy yet. For a working example, see offline-writer.yaml.
+#
+# Anything not listed under "allow" stays off.
+
+schema: 1
+kind: sandbox
+name: docs-writer
+extends: base/deny-all@1.0
+
+# Declared by the author; the compiler cannot work these out by itself.
+data:
+  private: true           # Assume the workspace holds unpublished work.
+  untrusted_input: true   # Anyone can write a public GitHub issue.
+
+allow:
+  files.write:
+    - path: ./workspace   # Relative to the project root given at launch.
+
+  process.exec:
+    enabled: true
+    reason: "Run documentation linters and link checkers"
+    expires: 2027-03-01
+
+  network.egress:
+    - host: api.github.com
+      port: 443
+      methods: [GET]
+      # Replace OWNER/REPO. Without a path limit, this grant would cover
+      # every GET endpoint on the API.
+      paths: ["/repos/OWNER/REPO/issues"]
+      query: [state, page, per_page]   # Other parameters are rejected.
+      reason: "Read public issues"
+      expires: 2027-03-01
+
+# Lower than the base ceilings, because this job is small.
+limits:
+  memory_mb: 1024
+  processes: 128
+  runtime_minutes: 30
+
+accepted_risks:
+  - id: exfiltration-path
+    reason: >
+      Egress is limited to GET on one issues endpoint, with no credentials.
+      A small amount of data could still be encoded in allowed query values,
+      but it would reach GitHub, not a host chosen by the attacker.
+    expires: 2027-03-01

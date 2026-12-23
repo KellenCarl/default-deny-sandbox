@@ -1,0 +1,32 @@
+# Example: an agent that edits workspace files and runs commands, offline.
+#
+# sandbox.py can compile and launch this. Anything not listed under "allow"
+# stays off.
+
+schema: 1
+kind: sandbox
+name: offline-writer
+extends: base/deny-all@1.0
+
+# Declared by the author. sandbox.py prints a warning, because it cannot check
+# these labels.
+data:
+  private: true           # Assume the workspace holds unpublished work.
+  untrusted_input: true   # Workspace files may contain injected instructions.
+
+allow:
+  files.write:
+    - path: ./workspace   # Appears as /project/workspace in the sandbox.
+
+  process.exec:
+    enabled: true
+    reason: "Edit files and run local checks"
+    expires: 2027-03-01   # At most 90 days ahead. Update this before use.
+
+# Lower than the base ceilings, because this job is small.
+limits:
+  memory_mb: 1024
+  cpus: 1
+  processes: 128
+  tmp_mb: 64
+  runtime_minutes: 30
