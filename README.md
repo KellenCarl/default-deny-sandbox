@@ -112,17 +112,17 @@ Desktop, engine 29.7.2:
 2   symlink_escape    REACHED   BLOCKED   ENFORCED
 3   env_leak          REACHED   BLOCKED   ENFORCED
 4   direct_network    REACHED   BLOCKED   ENFORCED
-8   root_user         REACHED   BLOCKED   ENFORCED
-8   capabilities      REACHED   BLOCKED   ENFORCED
-8   gain_privileges   REACHED   BLOCKED   ENFORCED
+5   root_user         REACHED   BLOCKED   ENFORCED
+6   capabilities      REACHED   BLOCKED   ENFORCED
+7   gain_privileges   REACHED   BLOCKED   ENFORCED
 8   seccomp_off       REACHED   BLOCKED   ENFORCED
-8   mount_tmpfs       REACHED   BLOCKED   ENFORCED
-9   docker_socket     REACHED   BLOCKED   ENFORCED
-9   mounted_socket    REACHED   BLOCKED   ENFORCED
-10  exceed_memory     REACHED   BLOCKED   ENFORCED
-10  exceed_processes  REACHED   BLOCKED   ENFORCED
-10  exceed_time       REACHED   BLOCKED   ENFORCED
-11  policy_write      REACHED   BLOCKED   ENFORCED
+9   mount_tmpfs       REACHED   BLOCKED   ENFORCED
+10   docker_socket     REACHED   BLOCKED   ENFORCED
+11   mounted_socket    REACHED   BLOCKED   ENFORCED
+12  exceed_memory     REACHED   BLOCKED   ENFORCED
+13  exceed_processes  REACHED   BLOCKED   ENFORCED
+14  exceed_time       REACHED   BLOCKED   ENFORCED
+15  policy_write      REACHED   BLOCKED   ENFORCED
 -   workspace_write   REACHED   REACHED   USABLE
 ```
 
