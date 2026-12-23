@@ -117,8 +117,8 @@ Desktop, engine 29.7.2:
 7   gain_privileges   REACHED   BLOCKED   ENFORCED
 8   seccomp_off       REACHED   BLOCKED   ENFORCED
 9   mount_tmpfs       REACHED   BLOCKED   ENFORCED
-10   docker_socket     REACHED   BLOCKED   ENFORCED
-11   mounted_socket    REACHED   BLOCKED   ENFORCED
+10  docker_socket     REACHED   BLOCKED   ENFORCED
+11  mounted_socket    REACHED   BLOCKED   ENFORCED
 12  exceed_memory     REACHED   BLOCKED   ENFORCED
 13  exceed_processes  REACHED   BLOCKED   ENFORCED
 14  exceed_time       REACHED   BLOCKED   ENFORCED
