@@ -265,6 +265,25 @@ class PathTests(Case):
         self.rejects_path("forbidden path ~/.ssh", ".SSH", self.home)
         self.rejects_path("forbidden path ~/.ssh", ".SSH/keys", self.home)
 
+    def test_single_file_grants(self):
+        (self.root / "notes.txt").write_text("x")
+        text = self.swap("./workspace", "./notes.txt")
+        mount = f"type=bind,src={self.root}/notes.txt,dst=/project/notes.txt"
+        self.assertEqual(self.compile(text).flags[-1], mount)
+        text = self.swap("files.write", "files.read", text)
+        self.assertEqual(self.compile(text).flags[-1], mount + ",readonly")
+
+    def test_hidden_home_entries_are_rejected(self):
+        (self.home / ".tool" / "keys").mkdir(parents=True)
+        (self.home / ".token").write_text("x")
+        for path in (".tool", ".tool/keys", ".token"):
+            with self.subTest(path):
+                self.rejects_path("hidden", path, self.home)
+        self.rejects_path("hidden", "keys", self.home / ".tool")
+        # Hidden folders inside a project, such as .github, are fine.
+        (self.root / ".github").mkdir()
+        self.compile(self.swap("./workspace", "./.github"))
+
     def test_home_and_its_parents_are_rejected(self):
         self.rejects_path("forbidden path ~", ".", self.home)
         self.rejects_path("forbidden path ~", "home", self.top)

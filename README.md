@@ -3,7 +3,7 @@
 Run commands from an AI agent in a locked-down Docker container. You write a
 short YAML profile listing what the agent may touch. Everything else is off.
 
-- **Files:** only the folders you grant are visible.
+- **Files:** only the host files and folders you grant are visible.
 - **Network:** none. v1 is offline-only and rejects profiles that ask for access.
 - **Secrets:** your environment variables are not passed in.
 - **Privileges:** non-root, no Linux capabilities, read-only system files.
@@ -13,16 +13,19 @@ short YAML profile listing what the agent may touch. Everything else is off.
 launches it. A setting it cannot enforce is an error, not a silent gap. The
 only exceptions are the two `data` labels, which always print a warning.
 
-**Status: early draft.** Tested only on macOS with Docker Desktop (engine
-29.7.2) and Python 3.14. See the [threat model](docs/threat-model.md) for the
-design and current test status.
+**Status: early draft.** The sandbox has been tested only on macOS with Docker
+Desktop (engine 29.7.2) and Python 3.14. The unit tests also pass on Linux with
+Python 3.11, 3.14 and 3.15. See the [threat model](docs/threat-model.md) for the
+design and current test status, and [SECURITY.md](SECURITY.md) to report a
+problem.
 
 > **Will an agent edit this project?** Then don't run the tool from the copy the
 > agent edits. See [Keep the tool out of the agent's reach](#keep-the-tool-out-of-the-agents-reach).
 
 ## Quick start (about 5 minutes)
 
-You need Docker, running locally with Linux containers, and Python 3.
+You need Docker, running locally with Linux containers, and Python 3.11 or
+newer.
 
 ```sh
 git clone https://github.com/KellenCarl/default-deny-sandbox.git
@@ -200,8 +203,10 @@ limits:                         # Optional
 
 - **Paths** are relative to `--project-root` and must already exist. `./workspace`
   appears as `/project/workspace` in the container. Grants can't overlap, use
-  `..` or pass through a symlink. Folders such as `~/.ssh` are always refused,
-  and so is any folder containing a socket.
+  `..` or pass through a symlink. Anything hidden at the top of your home folder,
+  such as `~/.ssh` or `~/.netrc`, is always refused, so don't keep projects
+  there. So is `~/Library`, and any folder containing a socket. Credentials
+  stored anywhere else are not recognised.
 - **Expiry** can be at most 90 days ahead. The grant stops working at 00:00 UTC
   on that date. A run that has already started is not stopped.
 - **Limits** you leave out come from the base profile. You can lower them, but

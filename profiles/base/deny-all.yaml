@@ -50,6 +50,7 @@ validation:
   unknown_key: error
   unsupported_grant: error       # Never silently ignore a grant or a limit.
   expired_grant: error           # Also checked at launch, not only at compile.
+  hidden_home_entry: error       # Anything in ~/.*, where tools keep credentials.
   require_reason_and_expiry:
     - process.exec
     - network.egress

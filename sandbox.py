@@ -81,6 +81,7 @@ EXPECTED_VALIDATION = {
     "unknown_key": "error",
     "unsupported_grant": "error",
     "expired_grant": "error",
+    "hidden_home_entry": "error",
     "require_reason_and_expiry": NEEDS_REASON,
     # Cannot trigger while network.egress is rejected.
     "risky_combinations": [
@@ -286,6 +287,14 @@ def is_inside(source, target):
     return any(is_within(source, p) for p in spellings(target))
 
 
+def in_hidden_home_entry(source, home):
+    """True if source is, or is inside, something like ~/.kube or ~/.netrc."""
+    return any(
+        p.name.startswith(".") and same_file(p.parent, home)
+        for p in (source, *source.parents)
+    )
+
+
 def policy_paths(profile_path):
     """Everything that decides or tests what the sandbox may do."""
     return [
@@ -319,6 +328,8 @@ def reject_sockets(source):
             raise ProfileError(f"grant contains a socket: {path}")
 
     check(source)
+    if not source.is_dir():
+        return
     for folder, _, files in os.walk(source, onerror=fail):
         for name in files:
             check(os.path.join(folder, name))
@@ -360,6 +371,8 @@ def resolve_mount(text, where, root, writable, forbidden, policy):
         # two, block only the folder itself and its parents.
         if exposes(source, path) or (entry not in ("/", "~") and is_inside(source, path)):
             raise ProfileError(f"{where}: {text!r} overlaps forbidden path {entry}")
+    if in_hidden_home_entry(source, home_dir()):
+        raise ProfileError(f"{where}: {text!r} is in a hidden file or folder in ~")
     if writable:
         for path in policy:
             if exposes(source, path) or is_inside(source, path):
